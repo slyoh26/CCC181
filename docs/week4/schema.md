@@ -22,7 +22,7 @@ This schema is based on the functional requirements in
 | FR-10 | A requester identifies their **requester type** as Student or Alumni. | Requester type | users.requester_type |
 | FR-11 | A requester selects an academic **document service**. | Document service | services.id, services.name |
 | FR-12 | Staff add a new **document service**. | Document service | services |
-| FR-13 | Staff update an existing **document service**. | Document service | services.name, services.avg_minutes |
+| FR-13 | A registrar staff member can update the name and estimated processing duration of an existing document service. | Must | Yes | This week |
 | FR-14 | Staff deactivate a **document service** while preserving its **tickets**. | Document service, tickets | services.active, tickets.service_id |
 | FR-15 | Staff permanently delete an eligible **ticket**. | Ticket | tickets.id |
 | FR-16 | Staff delete a **document service** only if no **tickets** reference it. | Document service, tickets | services.id, tickets.service_id |
@@ -31,6 +31,7 @@ This schema is based on the functional requirements in
 | FR-19 | Staff view ticket **creation time** and **call time**. | Creation time, call time | tickets.created_at, tickets.called_at |
 | FR-20 | Staff review daily **counts** of served, left, and no-show **tickets** by **service**. | Counts, tickets, service | tickets.status, tickets.created_at, tickets.service_id; future status-event timestamps may be needed |
 | FR-21 | Staff authenticate before accessing protected **staff functions**. | Staff identity, credentials, role | users.email, users.role; credential storage deferred |
+| FR-22 | A requester is prevented from creating another active ticket for the same document service while an existing ticket is waiting or called. | Must | Yes | This week |
 
 The queue is not a separate table. It is derived from
 waiting tickets belonging to a selected service, ordered
@@ -196,3 +197,67 @@ service IDs, creation timestamps, and ticket IDs.
 
 This prevents inconsistent queue positions and unnecessary
 updates whenever a ticket is called, served, or removed.
+
+
+### Additional Integrity Constraints
+
+#### Email Format
+
+Constraint name: `ck_users_email_format`
+
+    CHECK (
+        email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'
+    )
+
+Rejects common malformed email addresses.
+
+The application normalizes email addresses by trimming
+whitespace and converting them to lowercase before saving.
+
+#### Unique Active Ticket
+
+Index name: `uq_tickets_active_user_service`
+
+    CREATE UNIQUE INDEX uq_tickets_active_user_service
+    ON tickets (user_id, service_id)
+    WHERE status IN ('waiting', 'called');
+
+Prevents a requester from having multiple active tickets
+for the same document service.
+
+Tickets for different services are still allowed.
+
+#### Chronological Ticket Timestamps
+
+Constraint name: `ck_tickets_called_after_created`
+
+    CHECK (
+        called_at IS NULL
+        OR called_at >= created_at
+    )
+
+Prevents a ticket from being called before it was created.
+
+#### Required Call Timestamp
+
+Constraint name: `ck_tickets_called_status_timestamp`
+
+    CHECK (
+        status NOT IN ('called', 'served')
+        OR called_at IS NOT NULL
+    )
+
+Ensures that called and served tickets have a recorded
+call timestamp.
+
+### Delete Rules
+
+Both foreign keys retain ON DELETE RESTRICT to protect
+historical ticket records.
+
+### Service Processing Duration
+
+The avg_minutes column represents a configurable estimate
+of the processing duration of a document service.
+
+It supports FR-13 and is not a calculated historical average.

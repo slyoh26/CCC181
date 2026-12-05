@@ -24,3 +24,9 @@ RegistrarQueue is a web-based queue management system for the Registrar's Office
    ```
 
 4. Open http://127.0.0.1:5000 in your browser.
+
+## Project Requirements
+
+The functional and non-functional requirements,
+MVP scope, and requirements validation are documented
+in [RegistrarQueue Requirements](docs/requirements.md).

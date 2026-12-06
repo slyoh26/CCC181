@@ -186,6 +186,37 @@ def ticket_status(ticket_id):
 
 
 
+@app.cli.command("seed")
+def seed():
+    """Add the initial registrar document services."""
+
+    starting = [
+        ("Transcript of records (TOR)", 10),
+        ("Certificate of registration (COR)", 5),
+        ("Report of grades", 5),
+    ]
+
+    added = 0
+
+    for name, minutes in starting:
+        exists = db.session.scalar(
+            db.select(Service).filter_by(name=name)
+        )
+
+        if exists is None:
+            service = Service(
+                name=name,
+                avg_minutes=minutes,
+            )
+
+            db.session.add(service)
+            added += 1
+
+    db.session.commit()
+
+    print(f"Services are ready. Added {added} new service(s).")
+
+
 if __name__ == "__main__":
     # Lets you also start the app with: python app.py
     app.run(debug=True)

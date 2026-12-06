@@ -10,6 +10,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
     text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -88,6 +89,7 @@ class Service(db.Model):
     name: Mapped[str] = mapped_column(String(120))
 
     avg_minutes: Mapped[int] = mapped_column()
+    active: Mapped[bool] = mapped_column(default=True, server_default=true())
 
     tickets: Mapped[list["Ticket"]] = relationship(
         back_populates="service",

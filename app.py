@@ -6,6 +6,7 @@ then open http://127.0.0.1:5000
 """
 
 import os
+import re
 
 from dotenv import load_dotenv
 from flask import (
@@ -47,61 +48,165 @@ db.init_app(app)
 migrate = Migrate(app, db)
 
 
-SERVICES = [
-    {"id": 1, "name": "Transcript of records (TOR)"},
-    {"id": 2, "name": "Certificate of registration (COR)"},
-    {"id": 3, "name": "Report of grades"},
-]
 
 REQUESTER_TYPES = ["Student", "Alumni"]
 
-TICKETS = [
-    {"number": 1, "name": "Maria Santos", "email": "maria@msuiit.edu.ph",
-     "service_id": 1, "requester_type": "Student", "status": "waiting"},
-    {"number": 2, "name": "Jun Reyes", "email": "jun@msuiit.edu.ph",
-     "service_id": 2, "requester_type": "Alumni", "status": "waiting"},
-]
+
 
 @app.get("/")
 def index():
     return render_template("index.html")
 
+def all_services():
+    stmt = db.select(Service).order_by(Service.name)
+    return db.session.scalars(stmt).all()
+
+def valid_email(email):
+    return (
+        len(email) <= 120
+        and re.fullmatch(
+            r"[^@\s]+@[^@\s]+\.[^@\s]+",
+            email,
+        ) is not None
+    )
+
 @app.get("/join")
 def join_form():
-    return render_template("join.html", services=SERVICES,
-                           requester_types=REQUESTER_TYPES, form={}, errors={})
+    return render_template(
+        "join.html",
+        services=all_services(),
+        requester_types=REQUESTER_TYPES,
+        form={},
+        errors={},
+    )
+
 
 
 @app.post("/join")
 def join():
     form = request.form
+
     name = form.get("name", "").strip()
     email = form.get("email", "").strip().lower()
+    requester_type = form.get("requester_type", "").strip()
     service_id = form.get("service_id", type=int)
-    requester_type = form.get("requester_type", "")
 
+    service = (
+        db.session.get(Service, service_id)
+        if service_id is not None
+        else None
+    )
+
+    # Validate submitted data.
     errors = {}
-    if not name:
-        errors["name"] = "Enter your name."
-    if "@" not in email:
+
+    if not name or len(name) > 80:
+        errors["name"] = "Enter your name (up to 80 characters)."
+
+    if not valid_email(email):
         errors["email"] = "Enter a valid email address."
-    if service_id not in [s["id"] for s in SERVICES]:
-        errors["service_id"] = "Choose a document."
+
     if requester_type not in REQUESTER_TYPES:
-        errors["requester_type"] = "Choose whether you are a student or an alumnus."
+        errors["requester_type"] = "Choose Student or Alumni."
+
+    if service is None:
+        errors["service_id"] = "Choose a valid document service."
 
     if errors:
         flash("Please fix the highlighted fields.", "danger")
-        return render_template("join.html", services=SERVICES,
-                               requester_types=REQUESTER_TYPES,
-                               form=form, errors=errors), 400
 
-    number = TICKETS[-1]["number"] + 1 if TICKETS else 1
-    TICKETS.append({"number": number, "name": name, "email": email,
-                    "service_id": service_id, "requester_type": requester_type,
-                    "status": "waiting"})
-    flash(f"You joined the queue. Your number is #{number}.", "success")
-    return redirect(url_for("ticket", ticket_id=number))
+        return render_template(
+            "join.html",
+            services=all_services(),
+            requester_types=REQUESTER_TYPES,
+            form=form,
+            errors=errors,
+        ), 400
+
+    # Find an existing requester by email.
+    user = db.session.scalar(
+        db.select(User).filter_by(email=email)
+    )
+
+    if user is not None and user.role != "requester":
+        flash("This email cannot be used to join the queue.", "danger")
+
+        return render_template(
+            "join.html",
+            services=all_services(),
+            requester_types=REQUESTER_TYPES,
+            form=form,
+            errors={"email": "Use a requester email address."},
+        ), 409
+
+    # Prevent duplicate active tickets for the same service.
+    if user is not None:
+        existing_ticket = db.session.scalar(
+            db.select(Ticket).where(
+                Ticket.user_id == user.id,
+                Ticket.service_id == service.id,
+                Ticket.status.in_(["waiting", "called"]),
+            )
+        )
+
+        if existing_ticket is not None:
+            flash(
+                "You already have an active ticket for this document.",
+                "warning",
+            )
+
+            return redirect(
+                url_for("ticket", ticket_id=existing_ticket.id)
+            )
+
+    # Create a new requester or update their current details.
+    if user is None:
+        user = User(
+            name=name,
+            email=email,
+            role="requester",
+            requester_type=requester_type,
+        )
+    else:
+        user.name = name
+        user.requester_type = requester_type
+
+    # Create the ticket using model relationships.
+    new_ticket = Ticket(
+        user=user,
+        service=service,
+    )
+
+    db.session.add(new_ticket)
+
+    try:
+        db.session.commit()
+
+    except IntegrityError:
+        db.session.rollback()
+
+        flash(
+            "Your ticket could not be saved. "
+            "You may already have an active ticket. Please try again.",
+            "danger",
+        )
+
+        return render_template(
+            "join.html",
+            services=all_services(),
+            requester_types=REQUESTER_TYPES,
+            form=form,
+            errors={},
+        ), 409
+
+    flash(
+        f"You joined the queue. Your ticket is #{new_ticket.id}.",
+        "success",
+    )
+
+    return redirect(
+        url_for("ticket", ticket_id=new_ticket.id)
+    )
 
 @app.get("/staff")
 def staff_dashboard():

@@ -40,22 +40,22 @@
     <tbody>
       {% for t in queue %}
       <tr>
-        <td class="fw-bold">{{ t.number }}</td>
+        <td class="fw-bold">{{ t.id }}</td>
         <td>
   <div class="d-flex gap-2">
     {% if t.status == "called" %}
     <form method="post"
-          action="{{ url_for('staff_action', ticket_id=t.number, action='serve') }}">
+          action="{{ url_for('staff_action', ticket_id=t.id, action='serve') }}">
       <button type="submit" class="btn btn-success action-btn"
-              aria-label="Mark number {{ t.number }} as served">Serve</button>
+              aria-label="Mark number {{ t.id }} as served">Serve</button>
     </form>
     {% else %}
       <span class="text-body-secondary small align-self-center">Not called yet</span>
     {% endif %}
     <form method="post"
-          action="{{ url_for('staff_action', ticket_id=t.number, action='no-show') }}">
+          action="{{ url_for('staff_action', ticket_id=t.id, action='no-show') }}">
       <button type="submit" class="btn btn-outline-danger action-btn"
-              aria-label="Mark number {{ t.number }} as no-show">No-show</button>
+              aria-label="Mark number {{ t.id }} as no-show">No-show</button>
     </form>
   </div>
 </td>

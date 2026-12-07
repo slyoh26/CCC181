@@ -1,0 +1,55 @@
+                                        Table "public.users"
+     Column     |          Type          | Collation | Nullable |              Default              
+----------------+------------------------+-----------+----------+-----------------------------------
+ id             | integer                |           | not null | nextval('users_id_seq'::regclass)
+ name           | character varying(80)  |           | not null | 
+ email          | character varying(120) |           | not null | 
+ role           | character varying(20)  |           | not null | 'requester'::character varying
+ requester_type | character varying(20)  |           |          | 
+Indexes:
+    "users_pkey" PRIMARY KEY, btree (id)
+    "uq_users_email" UNIQUE CONSTRAINT, btree (email)
+Check constraints:
+    "ck_users_email_format" CHECK (email::text ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'::text)
+    "ck_users_name_not_blank" CHECK (btrim(name::text) <> ''::text)
+    "ck_users_requester_type" CHECK (role::text = 'requester'::text AND requester_type IS NOT NULL AND (requester_type::text = ANY (ARRAY['Student'::character varying, 'Alumni'::character varying]::text[])) OR role::text = 'staff'::text AND requester_type IS NULL)
+    "ck_users_role" CHECK (role::text = ANY (ARRAY['requester'::character varying, 'staff'::character varying]::text[]))
+Referenced by:
+    TABLE "tickets" CONSTRAINT "tickets_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+
+                                      Table "public.services"
+   Column    |          Type          | Collation | Nullable |               Default                
+-------------+------------------------+-----------+----------+--------------------------------------
+ id          | integer                |           | not null | nextval('services_id_seq'::regclass)
+ name        | character varying(120) |           | not null | 
+ avg_minutes | integer                |           | not null | 
+ active      | boolean                |           | not null | true
+Indexes:
+    "services_pkey" PRIMARY KEY, btree (id)
+    "uq_services_name" UNIQUE CONSTRAINT, btree (name)
+Check constraints:
+    "ck_services_avg_minutes" CHECK (avg_minutes > 0)
+    "ck_services_name_not_blank" CHECK (btrim(name::text) <> ''::text)
+Referenced by:
+    TABLE "tickets" CONSTRAINT "tickets_service_id_fkey" FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT
+
+                                       Table "public.tickets"
+   Column   |           Type           | Collation | Nullable |               Default               
+------------+--------------------------+-----------+----------+-------------------------------------
+ id         | integer                  |           | not null | nextval('tickets_id_seq'::regclass)
+ user_id    | integer                  |           | not null | 
+ service_id | integer                  |           | not null | 
+ status     | character varying(20)    |           | not null | 'waiting'::character varying
+ created_at | timestamp with time zone |           | not null | now()
+ called_at  | timestamp with time zone |           |          | 
+Indexes:
+    "tickets_pkey" PRIMARY KEY, btree (id)
+    "uq_tickets_active_user_service" UNIQUE, btree (user_id, service_id) WHERE status::text = ANY (ARRAY['waiting'::character varying, 'called'::character varying]::text[])
+Check constraints:
+    "ck_tickets_called_after_created" CHECK (called_at IS NULL OR called_at >= created_at)
+    "ck_tickets_called_status_timestamp" CHECK ((status::text <> ALL (ARRAY['called'::character varying, 'served'::character varying]::text[])) OR called_at IS NOT NULL)
+    "ck_tickets_status" CHECK (status::text = ANY (ARRAY['waiting'::character varying, 'called'::character varying, 'served'::character varying, 'no-show'::character varying, 'left'::character varying]::text[]))
+Foreign-key constraints:
+    "tickets_service_id_fkey" FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT
+    "tickets_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+

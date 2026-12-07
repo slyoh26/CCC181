@@ -30,3 +30,93 @@ RegistrarQueue is a web-based queue management system for the Registrar's Office
 The functional and non-functional requirements,
 MVP scope, and requirements validation are documented
 in [RegistrarQueue Requirements](docs/requirements.md).
+
+## Running RegistrarQueue
+
+### Prerequisites
+
+- Python 3.11 or newer
+- Docker Desktop
+- Git
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/slyoh26/CCC181.git
+cd CCC181
+```
+
+Create and activate a virtual environment (Windows):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Create the environment configuration:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure POSTGRES_PASSWORD and DATABASE_URL in .env.
+Ensure both use the same database password.
+
+Start PostgreSQL:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Wait until PostgreSQL is healthy.
+
+Apply migrations and seed the registrar services:
+
+```bash
+flask --app app db upgrade
+flask --app app seed
+```
+
+Run the application:
+
+```bash
+flask --app app run --debug
+```
+
+Open http://127.0.0.1:5000.
+
+### Stopping the Application
+
+Stop Flask using Ctrl+C, then run:
+
+```bash
+docker compose down
+```
+
+Do not use docker compose down -v unless intentionally
+resetting the database.
+
+### Current Limitations
+
+Staff authentication and authorization are deferred to Week 11.
+Staff routes are currently accessible without authentication.
+This application is intended for local development and
+testing using fictional requester information.
+
+### Documentation
+
+- [Requirements](docs/requirements.md)
+- [Database Schema](docs/week4/schema.md)
+- [Schema Review](docs/week4/schema-review.md)
+- [Validation](docs/week4/validation.md)
+- [Persistence Testing](docs/week4/persistence.md)
+- [Week 4 Report](docs/week4/report.md)

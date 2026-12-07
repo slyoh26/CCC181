@@ -15,8 +15,8 @@
 | Part | Verification and evidence required | Status |
 | --- | --- | --- |
 | 0 | Issue, milestone, branch, healthy database, current migration, live Flask, API client and test request | Verified |
-| 1 | `plan.md` with questions and endpoints, actual requirement IDs, Mrs. Reyes's report, document-service resource, issue and requirements updates, commit | Pending |
-| 2 | Baseline SQL trace, one bound three-table queue query plus service filter/count query, stable IDs and matching rows, filter/action checks, dashboard screenshot, `queries.md`, commit | Baseline captured |
+| 1 | `plan.md` with questions and endpoints, actual requirement IDs, Mrs. Reyes's report, document-service resource, issue and requirements updates, commit | Verified in `d2bc27e` |
+| 2 | Baseline SQL trace, one bound three-table queue query plus service filter/count query, stable IDs and matching rows, filter/action checks, dashboard screenshot, `queries.md`, commit | Query and filter checks verified. Dashboard screenshot pending. |
 | 3 | Window position with service partitions and ID tiebreaker, waiting-only membership, live 3 of 3 to 2 of 2 within 10 seconds, both screenshots, SQL results, commit | Pending |
 | 4 | Manila daily summary, zero-ticket services and average wait, waiting-long badge, registrar report, screenshots, isolated five-ticket expected versus actual including 40.0%, SQL, commit | Pending |
 | 5 | Shared per-service call-next with short transactions and `SKIP LOCKED`, two-session blocking and distinct IDs, actual terminal evidence, registrar race explanation, commit | Pending |

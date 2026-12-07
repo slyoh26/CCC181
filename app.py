@@ -26,6 +26,7 @@ from sqlalchemy.exc import IntegrityError
 
 
 from models import Service, Ticket, User, db
+from queries import service_filters, waiting_list
 
 load_dotenv()
 
@@ -231,48 +232,14 @@ def join():
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-
-    # Retrieve waiting and called tickets.
-    stmt = (
-        db.select(Ticket)
-        .where(Ticket.status.in_(["waiting", "called"]))
-        .order_by(Ticket.created_at, Ticket.id)
-    )
-
-    # Apply the selected document filter.
-    if service_id is not None:
-        stmt = stmt.where(
-            Ticket.service_id == service_id
-        )
-
-    queue = db.session.scalars(stmt).all()
-
-    # Retrieve all registrar document services.
-    services = all_services()
-
-    # Count waiting tickets for each document service.
-    count_stmt = (
-        db.select(
-            Ticket.service_id,
-            func.count(Ticket.id),
-        )
-        .where(Ticket.status == "waiting")
-        .group_by(Ticket.service_id)
-    )
-
-    counts = {
-        s.id: 0 for s in services
-    }
-
-    for sid, total in db.session.execute(count_stmt):
-        counts[sid] = total
+    if service_id is not None and not 1 <= service_id <= 2147483647:
+        return abort(400)
 
     return render_template(
         "staff.html",
-        queue=queue,
-        services=services,
+        queue=waiting_list(service_id),
+        services=service_filters(),
         selected=service_id,
-        counts=counts,
     )
 
 

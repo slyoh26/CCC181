@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Manage Services · RegistrarQueue{% endblock %}
+{% block content %}
+<h1 class="h3">Manage document services</h1>
+<a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline-secondary mb-3">Back to dashboard</a>
+<div class="card mb-4"><div class="card-body">
+<h2 class="h5">Add document service</h2>
+<form method="post" action="{{ url_for('service_create') }}">
+  <label for="new-name" class="form-label">Document name</label>
+  <input id="new-name" name="name" class="form-control mb-2" maxlength="120" required>
+  <label for="new-minutes" class="form-label">Estimated processing minutes</label>
+  <input id="new-minutes" name="avg_minutes" type="number" min="1" max="2147483647" class="form-control mb-3" required>
+  <button class="btn btn-primary" type="submit">Add service</button>
+</form>
+</div></div>
+{% for s in services %}
+<div class="card mb-3"><div class="card-body">
+<h2 class="h5">{{ s.name }} <span class="badge text-bg-{{ 'success' if s.active else 'secondary' }}">{{ 'Active' if s.active else 'Inactive' }}</span></h2>
+<p>Total tickets: {{ s.tickets|length }}</p>
+<form method="post" action="{{ url_for('service_edit', service_id=s.id) }}">
+  <label for="name-{{ s.id }}" class="form-label">Document name</label>
+  <input id="name-{{ s.id }}" name="name" value="{{ s.name }}" class="form-control mb-2" maxlength="120" required>
+  <label for="minutes-{{ s.id }}" class="form-label">Estimated processing minutes</label>
+  <input id="minutes-{{ s.id }}" name="avg_minutes" type="number" value="{{ s.avg_minutes }}" min="1" max="2147483647" class="form-control mb-2" required>
+  <div class="form-check mb-3"><input id="active-{{ s.id }}" name="active" type="checkbox" class="form-check-input" {% if s.active %}checked{% endif %}>
+  <label for="active-{{ s.id }}" class="form-check-label">Active — available to requesters</label></div>
+  <button class="btn btn-success" type="submit">Save changes</button>
+</form>
+<hr>
+<form method="post" action="{{ url_for('service_delete', service_id=s.id) }}" data-confirm="Delete {{ s.name }}? This cannot be undone.">
+  <button class="btn btn-outline-danger" type="submit">Delete service</button>
+</form>
+{% if s.tickets %}<p class="text-muted small mt-2">This service has tickets. Deactivate it instead of deleting it.</p>{% endif %}
+</div></div>
+{% else %}<p>No services yet.</p>{% endfor %}
+{% endblock %}

@@ -1,5 +1,5 @@
 // Served at /static/js/main.js and linked from templates/base.html.
-console.log("ClinicQ starter app loaded");
+console.log("RegistrarQueue loaded");
 
 const joinForm = document.getElementById("join-form");
 if (joinForm) {
@@ -9,3 +9,9 @@ if (joinForm) {
     button.textContent = "Getting your ticket…";
   });
 }
+
+document.querySelectorAll("form[data-confirm]").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (!confirm(form.dataset.confirm)) event.preventDefault();
+  });
+});

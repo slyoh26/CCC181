@@ -30,3 +30,32 @@ SELECT s.id, s.name, COUNT(t.id) AS waiting_count FROM services AS s LEFT JOIN t
 ```
 
 A separate test exercised Call next from a synthetic service queue and confirmed the filtered dashboard offered Serve for the called ticket. Serve returned a redirect and changed the ticket to served. Route commits were replaced with flushes so the fixture transaction could be rolled back.
+
+## My place
+
+The bound ticket ID is applied after the window functions number the waiting rows. The ID breaks timestamp ties and the service partition gives each document its own queue.
+
+```sql
+WITH line AS (
+    SELECT id,
+           ROW_NUMBER() OVER (PARTITION BY service_id ORDER BY created_at, id) AS position,
+           COUNT(*) OVER (PARTITION BY service_id) AS in_line
+    FROM tickets
+    WHERE status = 'waiting'
+)
+SELECT position, in_line FROM line WHERE id = :ticket_id;
+```
+
+| Scenario | Observed status JSON |
+| --- | --- |
+| Third ticket among three with identical timestamps | `{"status":"waiting","position":3,"in_line":3}` |
+| Same ticket after the first was called and served | `{"status":"waiting","position":2,"in_line":2}` |
+| Only waiting ticket in another service, before and after | `{"status":"waiting","position":1,"in_line":1}` |
+| Served ticket | `{"status":"served","position":null,"in_line":null}` |
+
+The Flask test client also verified that the initial HTML displayed 3 of 3. For the browser check, synthetic tickets #19–#21 were created in the Transcript of Records queue. The screenshots show the same waiting ticket, #21, at **3 of 3** and then **2 of 2**.
+
+- [Before: ticket #21 at 3 of 3](screenshots/place-before.png)
+- [After: ticket #21 at 2 of 2](screenshots/place-after.png)
+
+The page polls every 10 seconds. Ticket #21 updated from 3 of 3 to 2 of 2 within 10 seconds without a manual reload.

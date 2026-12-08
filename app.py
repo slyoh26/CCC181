@@ -20,13 +20,13 @@ from flask import (
 )
 from flask_migrate import Migrate
 from datetime import timedelta, timezone
-from sqlalchemy import func, and_, or_
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 
 
 from models import Service, Ticket, User, db
-from queries import service_filters, waiting_list
+from queries import queue_position, service_filters, waiting_list
 
 load_dotenv()
 
@@ -326,41 +326,17 @@ def staff_action(ticket_id, action):
 
 
 
-def people_ahead(t):
-    """Count earlier waiting tickets for the same document."""
-
-    if t.status != "waiting":
-        return 0
-
-    stmt = (
-        db.select(func.count())
-        .select_from(Ticket)
-        .where(
-            Ticket.service_id == t.service_id,
-            Ticket.status == "waiting",
-            or_(
-                Ticket.created_at < t.created_at,
-                and_(
-                    Ticket.created_at == t.created_at,
-                    Ticket.id < t.id,
-                ),
-            ),
-        )
-    )
-
-    return db.session.scalar(stmt)
-
-
-
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
 
     return render_template(
         "ticket.html",
         ticket=t,
         service=t.service,
-        ahead=people_ahead(t),
+        position=position,
+        in_line=in_line,
     )
 
 
@@ -383,10 +359,12 @@ def leave(ticket_id):
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
 
     return {
         "status": t.status,
-        "ahead": people_ahead(t),
+        "position": position,
+        "in_line": in_line,
     }
 
 

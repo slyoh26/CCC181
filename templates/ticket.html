@@ -20,8 +20,11 @@
                 class="badge fs-6 text-bg-{{ badge_colors[ticket.status] }}">{{ ticket.status|capitalize }}</span>
           <p id="position" class="fs-4 fw-semibold mt-3 mb-0">
             {% if ticket.status == "waiting" %}
-              {% if ahead == 0 %}You're next!
-              {% else %}{{ ahead }} {{ "person" if ahead == 1 else "people" }} ahead of you{% endif %}
+              {% if position is not none %}
+                You are number {{ position }} of {{ in_line }} in line.{% if position == 1 %} You're next!{% endif %}
+              {% else %}
+                Updating your position…
+              {% endif %}
             {% elif ticket.status == "called" %}
               It's your turn! Go to the registrar counter and bring your receipt.
             {% elif ticket.status == "served" %}
@@ -52,10 +55,11 @@
   const badgeColors = {waiting: "warning", called: "success",
                        served: "primary", "no-show": "secondary", "left": "secondary"};
 
-  function positionText(status, ahead) {
+  function positionText(status, position, inLine) {
     if (status === "waiting") {
-      if (ahead === 0) return "You're next!";
-      return ahead + (ahead === 1 ? " person" : " people") + " ahead of you";
+      if (position == null) return "Updating your position…";
+      const message = `You are number ${position} of ${inLine} in line.`;
+      return position === 1 ? message + " You're next!" : message;
     }
     if (status === "called") return "It's your turn! Go to the registrar counter and bring your receipt.";
     if (status === "served") return "Done. Your request has been served.";
@@ -64,7 +68,7 @@
 
   async function refreshStatus() {
     try {
-      const res = await fetch(statusUrl);
+      const res = await fetch(statusUrl, {cache: "no-store"});
       if (!res.ok) return;
       const data = await res.json();
       const leaveForm = document.getElementById("leave-form");
@@ -75,7 +79,7 @@
       badge.className = "badge fs-6 text-bg-" + badgeColors[data.status];
 
       document.getElementById("position").textContent =
-        positionText(data.status, data.ahead);
+        positionText(data.status, data.position, data.in_line);
     } catch (err) {
       console.warn("Could not refresh status", err);
     }

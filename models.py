@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 from flask_sqlalchemy import SQLAlchemy
@@ -89,7 +90,11 @@ class Service(db.Model):
     name: Mapped[str] = mapped_column(String(120))
 
     avg_minutes: Mapped[int] = mapped_column()
-    active: Mapped[bool] = mapped_column(default=True, server_default=true())
+
+    active: Mapped[bool] = mapped_column(
+        default=True,
+        server_default=true(),
+    )
 
     tickets: Mapped[list["Ticket"]] = relationship(
         back_populates="service",
@@ -123,7 +128,8 @@ class Ticket(db.Model):
         ForeignKey(
             "users.id",
             ondelete="RESTRICT",
-        )
+        ),
+        index=True,
     )
 
     service_id: Mapped[int] = mapped_column(
@@ -183,5 +189,19 @@ class Ticket(db.Model):
             postgresql_where=text(
                 "status IN ('waiting', 'called')"
             ),
+        ),
+
+        # Week 6: Waiting queue index
+        Index(
+            "ix_tickets_waiting",
+            "service_id",
+            "created_at",
+            postgresql_where=text("status = 'waiting'"),
+        ),
+
+        # Week 6: Date-based query index
+        Index(
+            "ix_tickets_created_at",
+            "created_at",
         ),
     )

@@ -26,7 +26,14 @@ from sqlalchemy.exc import IntegrityError
 
 
 from models import Service, Ticket, User, db
-from queries import queue_position, service_filters, waiting_list
+from queries import (
+    queue_position,
+    service_filters,
+    waiting_list,
+    daily_summary,
+    services_today,
+    requester_outcomes,
+)
 
 load_dotenv()
 
@@ -242,7 +249,14 @@ def staff_dashboard():
         selected=service_id,
     )
 
-
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        outcomes=requester_outcomes(),
+    )
 
 
 @app.post("/staff/call-next")

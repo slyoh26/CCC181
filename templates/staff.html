@@ -105,6 +105,12 @@
           <span class="badge text-bg-{{ 'success' if t.status == 'called' else 'warning' }}">
             {{ t.status|capitalize }}
           </span>
+
+          {% if t.waiting_long %}
+            <span class="badge text-bg-danger mt-1">
+            Waiting long
+            </span>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}

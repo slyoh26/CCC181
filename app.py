@@ -33,6 +33,7 @@ from queries import (
     daily_summary,
     services_today,
     requester_outcomes,
+    call_next_ticket,
 )
 
 load_dotenv()
@@ -263,36 +264,39 @@ def staff_reports():
 def call_next():
     service_id = request.form.get("service_id", type=int)
 
-    stmt = db.select(Ticket).where(
-        Ticket.status == "waiting"
-    )
+    if service_id is None or not 1 <= service_id <= 2147483647:
+        abort(400)
 
-    if service_id is not None:
-        stmt = stmt.where(
-            Ticket.service_id == service_id
-        )
+    service = db.session.get(Service, service_id)
 
-    stmt = (
-        stmt.order_by(Ticket.created_at, Ticket.id)
-        .limit(1)
-        .with_for_update()
-    )
+    if service is None:
+        abort(404)
 
-    t = db.session.scalar(stmt)
+    try:
+        ticket = call_next_ticket(service_id)
 
-    if t is None:
-        flash("Nobody is waiting for this document.", "info")
-    else:
-        t.status = "called"
-        t.called_at = func.now()
-        db.session.commit()
+        if ticket is None:
+            db.session.rollback()
+            flash(
+                "No available waiting tickets for this document.",
+                "info",
+            )
+        else:
+            ticket_id = ticket.id
+            db.session.commit()
 
-        flash(f"Ticket #{t.id} has been called.", "success")
+            flash(
+                f"Ticket #{ticket_id} has been called.",
+                "success",
+            )
+
+    except Exception:
+        db.session.rollback()
+        raise
 
     return redirect(
         url_for("staff_dashboard", service_id=service_id)
     )
-
 
 
 

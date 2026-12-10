@@ -1,8 +1,8 @@
 """Parameterized PostgreSQL queries for RegistrarQueue."""
 
-from sqlalchemy import text
+from sqlalchemy import func, text
 
-from models import db
+from models import Ticket, db
 
 
 WAITING_LIST = text("""
@@ -114,3 +114,26 @@ REQUESTER_OUTCOMES = text("""
 
 def requester_outcomes():
     return db.session.execute(REQUESTER_OUTCOMES).mappings().all()
+
+def call_next_ticket(service_id):
+    """Lock and call the oldest available waiting ticket for a service."""
+    stmt = (
+        db.select(Ticket)
+        .where(
+            Ticket.service_id == service_id,
+            Ticket.status == "waiting",
+        )
+        .order_by(Ticket.created_at, Ticket.id)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+    )
+
+    ticket = db.session.scalar(stmt)
+
+    if ticket is None:
+        return None
+
+    ticket.status = "called"
+    ticket.called_at = func.now()
+
+    return ticket

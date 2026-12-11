@@ -35,3 +35,21 @@ Reject repeated document deletion: expected 404, got 404
 Delete management test document: expected 204, got 204
 Unknown API route: expected 404, got 404
 ALL 36 HTTP STATUS CHECKS PASSED
+
+Postman Collection Runner - December 11, 2026, 08:50:37 AM
+Requests in collection: 36
+Iterations: 1
+Total assertions: 95
+Passed: 95
+Failed: 0
+Skipped: 0
+Errors: 0
+Duration: 5.509 seconds
+Average response time: 25 ms
+
+Evidence: screenshots/postman-runner.png
+
+The collection was generated in Postman v2.1 format,
+imported into Postman Scratch Pad and executed successfully.
+Individual collection export was unavailable in Scratch Pad.
+The generated importable collection is committed.

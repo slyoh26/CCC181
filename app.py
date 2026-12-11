@@ -423,7 +423,19 @@ def seed():
 
 @app.post("/staff/tickets/<int:ticket_id>/delete")
 def delete_ticket(ticket_id):
-    t = db.get_or_404(Ticket, ticket_id)
+    # Match the REST API: completed and left tickets remain in reports.
+    t = db.session.scalar(
+        db.select(Ticket)
+        .where(Ticket.id == ticket_id)
+        .with_for_update()
+    )
+    if t is None:
+        db.session.rollback()
+        abort(404)
+    if t.status not in {"waiting", "called"}:
+        db.session.rollback()
+        flash("Only waiting or called tickets can be deleted.", "danger")
+        return redirect(url_for("staff_dashboard"))
     db.session.delete(t)
     db.session.commit()
     flash(f"Ticket #{ticket_id} was deleted.", "warning")

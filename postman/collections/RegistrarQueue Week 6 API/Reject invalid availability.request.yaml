@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/document-services/{{management_id}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "active": "yes"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 422', () => pm.response.to.have.status(422));
+      const b = pm.response.json();
+      pm.test('JSON error shape', () => {pm.expect(b.status).to.eql(422); pm.expect(b.title).to.be.a('string');});
+      pm.test('Expected response values', () => {pm.expect(b.errors).to.have.property('active');});
+    language: text/javascript
+order: 14000

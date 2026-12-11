@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/services/{{management_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 204', () => pm.response.to.have.status(204));
+      pm.test('Empty body', () => pm.expect(pm.response.text()).to.eql(''));
+    language: text/javascript
+order: 35000

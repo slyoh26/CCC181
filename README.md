@@ -120,3 +120,7 @@ testing using fictional requester information.
 - [Validation](docs/week4/validation.md)
 - [Persistence Testing](docs/week4/persistence.md)
 - [Week 4 Report](docs/week4/report.md)
+
+## REST API
+
+[API documentation](docs/api.md)

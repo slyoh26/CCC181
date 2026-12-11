@@ -1,0 +1,37 @@
+List active services: expected 200, got 200
+Reject unsupported services method: expected 405, got 405
+Create document: expected 201, got 201
+Reject invalid document: expected 422, got 422
+Read document: expected 200, got 200
+Read missing document: expected 404, got 404
+Update document estimate: expected 200, got 200
+Reject invalid estimate: expected 422, got 422
+Create inactive management document: expected 201, got 201
+Reject invalid management document: expected 422, got 422
+List all configured documents: expected 200, got 200
+Reject unsupported management list method: expected 405, got 405
+Activate management document: expected 200, got 200
+Reject invalid availability: expected 422, got 422
+Join queue: expected 201, got 201
+Reject duplicate active ticket: expected 409, got 409
+Reject invalid requester details: expected 422, got 422
+Reject non-JSON body: expected 400, got 400
+List waiting tickets with pagination: expected 200, got 200
+Reject invalid ticket filter: expected 400, got 400
+Read individual ticket: expected 200, got 200
+Read missing ticket: expected 404, got 404
+Reject waiting to served transition: expected 409, got 409
+Reject unknown status: expected 422, got 422
+Call next waiting ticket: expected 200, got 200
+Reject call next on empty queue: expected 409, got 409
+Reject deletion of referenced document: expected 409, got 409
+Delete called ticket: expected 204, got 204
+Reject repeated ticket deletion: expected 404, got 404
+Join again after deletion: expected 201, got 201
+Change ticket status to called: expected 200, got 200
+Delete second called ticket: expected 204, got 204
+Delete unreferenced document: expected 204, got 204
+Reject repeated document deletion: expected 404, got 404
+Delete management test document: expected 204, got 204
+Unknown API route: expected 404, got 404
+ALL 36 HTTP STATUS CHECKS PASSED

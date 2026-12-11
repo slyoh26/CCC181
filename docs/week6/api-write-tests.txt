@@ -1,0 +1,91 @@
+PASS: Create academic document - HTTP 201; actual=201
+PASS: Response is JSON
+PASS: Document Location header
+PASS: Read academic document - HTTP 200; actual=200
+PASS: Response is JSON
+PASS: Invalid document fields - HTTP 422; actual=422
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Duplicate document name - HTTP 409; actual=409
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Update academic document - HTTP 200; actual=200
+PASS: Response is JSON
+PASS: Document changes persisted
+PASS: Inactive document excluded from public list
+PASS: Cannot join inactive document - HTTP 422; actual=422
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Reactivate academic document - HTTP 200; actual=200
+PASS: Response is JSON
+PASS: Invalid document update - HTTP 422; actual=422
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Non-JSON ticket body - HTTP 400; actual=400
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Invalid ticket fields - HTTP 422; actual=422
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: All field errors collected
+PASS: Join queue - HTTP 201; actual=201
+PASS: Response is JSON
+PASS: Ticket Location header
+PASS: New ticket has correct queue position
+PASS: Duplicate active ticket rejected - HTTP 409; actual=409
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Referenced document cannot be deleted - HTTP 409; actual=409
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Waiting ticket cannot be served directly - HTTP 409; actual=409
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Invalid status rejected - HTTP 422; actual=422
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Call next - HTTP 200; actual=200
+PASS: Response is JSON
+PASS: Correct ticket called
+PASS: Called timestamp recorded
+PASS: Empty waiting queue handled - HTTP 409; actual=409
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Serve called ticket - HTTP 200; actual=200
+PASS: Response is JSON
+PASS: Served status persisted
+PASS: Terminal ticket cannot return to waiting - HTTP 409; actual=409
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Completed ticket protected from deletion - HTTP 409; actual=409
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Requester can rejoin after completion - HTTP 201; actual=201
+PASS: Response is JSON
+PASS: Delete eligible waiting ticket - HTTP 204; actual=204
+PASS: 204 response body is empty
+PASS: Repeated ticket deletion returns 404 - HTTP 404; actual=404
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Join again after deletion - HTTP 201; actual=201
+PASS: Response is JSON
+PASS: Leave waiting queue - HTTP 200; actual=200
+PASS: Response is JSON
+PASS: Left status persisted
+PASS: Missing ticket update - HTTP 404; actual=404
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Missing academic document - HTTP 404; actual=404
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Missing call-next service - HTTP 404; actual=404
+PASS: Response is JSON
+PASS: Consistent error format
+PASS: Delete unreferenced academic document - HTTP 204; actual=204
+PASS: 204 response body is empty
+PASS: Repeated document deletion - HTTP 404; actual=404
+PASS: Response is JSON
+PASS: Consistent error format
+
+ALL 88 PART 8 CHECKS PASSED
+Synthetic test records cleaned up.

@@ -1,0 +1,11 @@
+PASS: Management document creation
+PASS: Management list includes inactive documents
+PASS: Public list excludes inactive documents
+PASS: Management document update
+PASS: Invalid email rejected with field error
+PASS: Management creation validation
+PASS: Management update validation
+PASS: Missing document returns 404
+
+ALL EXTRA PART 8 CHECKS PASSED
+Synthetic document cleaned up.

@@ -243,7 +243,7 @@ def validate_ticket(data):
             or email.count("@") != 1
             or any(c.isspace() for c in email)
             or not email.split("@")[0]
-            or not email.split("@")[-1]
+            or "." not in email.split("@")[-1][1:-1]
         ):
             errors["email"] = "Enter a valid email address."
 
@@ -640,3 +640,27 @@ def delete_service(service_id):
         )
 
     return "", 204
+
+
+
+# ============================================================
+# Academic document management routes from the Week 6 plan
+# ============================================================
+
+@api.get("/document-services")
+def list_document_services():
+    services = db.session.scalars(
+        db.select(Service).order_by(Service.name, Service.id)
+    ).all()
+
+    return [service_json(service) for service in services]
+
+
+@api.post("/document-services")
+def create_document_service():
+    return create_service()
+
+
+@api.patch("/document-services/<int:service_id>")
+def update_document_service(service_id):
+    return update_service(service_id)

@@ -297,3 +297,5 @@ Indexes improve suitable read queries but require additional
 storage and maintenance during writes. Therefore, indexes were
 added specifically for the application's frequently used queries
 rather than indiscriminately indexing every column.
+
+![Benchmark reports](screenshots/benchmark-reports.png)

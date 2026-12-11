@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Postman Test Requester",
+      "email": "postman-{{run_id}}@example.com",
+      "requester_type": "Student",
+      "service_id": {{service_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 409', () => pm.response.to.have.status(409));
+      const b = pm.response.json();
+      pm.test('JSON error shape', () => {pm.expect(b.status).to.eql(409); pm.expect(b.title).to.be.a('string');});
+    language: text/javascript
+order: 16000

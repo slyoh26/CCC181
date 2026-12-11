@@ -20,12 +20,21 @@ from flask import (
 )
 from flask_migrate import Migrate
 from datetime import timedelta, timezone
-from sqlalchemy import func, and_, or_
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 
 
 from models import Service, Ticket, User, db
+from queries import (
+    queue_position,
+    service_filters,
+    waiting_list,
+    daily_summary,
+    services_today,
+    requester_outcomes,
+    call_next_ticket,
+)
 
 load_dotenv()
 
@@ -49,6 +58,9 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
 db.init_app(app)
 
 migrate = Migrate(app, db)
+
+from api import api
+app.register_blueprint(api)
 
 PH_TIME = timezone(timedelta(hours=8))
 
@@ -231,87 +243,63 @@ def join():
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-
-    # Retrieve waiting and called tickets.
-    stmt = (
-        db.select(Ticket)
-        .where(Ticket.status.in_(["waiting", "called"]))
-        .order_by(Ticket.created_at, Ticket.id)
-    )
-
-    # Apply the selected document filter.
-    if service_id is not None:
-        stmt = stmt.where(
-            Ticket.service_id == service_id
-        )
-
-    queue = db.session.scalars(stmt).all()
-
-    # Retrieve all registrar document services.
-    services = all_services()
-
-    # Count waiting tickets for each document service.
-    count_stmt = (
-        db.select(
-            Ticket.service_id,
-            func.count(Ticket.id),
-        )
-        .where(Ticket.status == "waiting")
-        .group_by(Ticket.service_id)
-    )
-
-    counts = {
-        s.id: 0 for s in services
-    }
-
-    for sid, total in db.session.execute(count_stmt):
-        counts[sid] = total
+    if service_id is not None and not 1 <= service_id <= 2147483647:
+        return abort(400)
 
     return render_template(
         "staff.html",
-        queue=queue,
-        services=services,
+        queue=waiting_list(service_id),
+        services=service_filters(),
         selected=service_id,
-        counts=counts,
     )
 
-
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        outcomes=requester_outcomes(),
+    )
 
 
 @app.post("/staff/call-next")
 def call_next():
     service_id = request.form.get("service_id", type=int)
 
-    stmt = db.select(Ticket).where(
-        Ticket.status == "waiting"
-    )
+    if service_id is None or not 1 <= service_id <= 2147483647:
+        abort(400)
 
-    if service_id is not None:
-        stmt = stmt.where(
-            Ticket.service_id == service_id
-        )
+    service = db.session.get(Service, service_id)
 
-    stmt = (
-        stmt.order_by(Ticket.created_at, Ticket.id)
-        .limit(1)
-        .with_for_update()
-    )
+    if service is None:
+        abort(404)
 
-    t = db.session.scalar(stmt)
+    try:
+        ticket = call_next_ticket(service_id)
 
-    if t is None:
-        flash("Nobody is waiting for this document.", "info")
-    else:
-        t.status = "called"
-        t.called_at = func.now()
-        db.session.commit()
+        if ticket is None:
+            db.session.rollback()
+            flash(
+                "No available waiting tickets for this document.",
+                "info",
+            )
+        else:
+            ticket_id = ticket.id
+            db.session.commit()
 
-        flash(f"Ticket #{t.id} has been called.", "success")
+            flash(
+                f"Ticket #{ticket_id} has been called.",
+                "success",
+            )
+
+    except Exception:
+        db.session.rollback()
+        raise
 
     return redirect(
         url_for("staff_dashboard", service_id=service_id)
     )
-
 
 
 
@@ -359,41 +347,17 @@ def staff_action(ticket_id, action):
 
 
 
-def people_ahead(t):
-    """Count earlier waiting tickets for the same document."""
-
-    if t.status != "waiting":
-        return 0
-
-    stmt = (
-        db.select(func.count())
-        .select_from(Ticket)
-        .where(
-            Ticket.service_id == t.service_id,
-            Ticket.status == "waiting",
-            or_(
-                Ticket.created_at < t.created_at,
-                and_(
-                    Ticket.created_at == t.created_at,
-                    Ticket.id < t.id,
-                ),
-            ),
-        )
-    )
-
-    return db.session.scalar(stmt)
-
-
-
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
 
     return render_template(
         "ticket.html",
         ticket=t,
         service=t.service,
-        ahead=people_ahead(t),
+        position=position,
+        in_line=in_line,
     )
 
 
@@ -416,10 +380,12 @@ def leave(ticket_id):
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
 
     return {
         "status": t.status,
-        "ahead": people_ahead(t),
+        "position": position,
+        "in_line": in_line,
     }
 
 
@@ -457,7 +423,19 @@ def seed():
 
 @app.post("/staff/tickets/<int:ticket_id>/delete")
 def delete_ticket(ticket_id):
-    t = db.get_or_404(Ticket, ticket_id)
+    # Match the REST API: completed and left tickets remain in reports.
+    t = db.session.scalar(
+        db.select(Ticket)
+        .where(Ticket.id == ticket_id)
+        .with_for_update()
+    )
+    if t is None:
+        db.session.rollback()
+        abort(404)
+    if t.status not in {"waiting", "called"}:
+        db.session.rollback()
+        flash("Only waiting or called tickets can be deleted.", "danger")
+        return redirect(url_for("staff_dashboard"))
     db.session.delete(t)
     db.session.commit()
     flash(f"Ticket #{ticket_id} was deleted.", "warning")

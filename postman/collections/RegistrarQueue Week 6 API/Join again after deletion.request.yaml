@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Postman Test Requester",
+      "email": "postman-{{run_id}}@example.com",
+      "requester_type": "Student",
+      "service_id": {{service_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201', () => pm.response.to.have.status(201));
+      const b = pm.response.json();
+      pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));
+      pm.test('Expected response values', () => {pm.expect(b.status).to.eql('waiting');});
+      pm.test('Location header', () => pm.response.to.have.header('Location'));
+      pm.collectionVariables.set('ticket_id', b.id);
+    language: text/javascript
+order: 30000

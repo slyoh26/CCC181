@@ -1,0 +1,70 @@
+[2026-12-11 08:33:04,153] ERROR in api: Simulated test failure
+Traceback (most recent call last):
+  File "C:\Users\sammy\Desktop\ccc181-repo\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\sammy\Desktop\ccc181-repo\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\sammy\Desktop\ccc181-repo\api.py", line 173, in get_ticket
+    return ticket_json(db.get_or_404(Ticket, ticket_id))
+  File "C:\Users\sammy\Desktop\ccc181-repo\api.py", line 66, in ticket_json
+    position, in_line = queue_position(t.id)
+                        ~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\sammy\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\sammy\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\sammy\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1241, in _execute_mock_call
+    raise effect
+RuntimeError: Simulated test failure
+PASS: Services endpoint
+PASS: Services returns JSON
+PASS: Services list contains records
+PASS: Only active services returned
+PASS: Service serializer fields
+PASS: Tickets endpoint
+PASS: Tickets returns JSON
+PASS: Default limit is 20
+PASS: Default offset is zero
+PASS: Default waiting-status filter
+PASS: List respects default limit
+PASS: Total count is valid
+PASS: Stable ticket ordering
+PASS: Custom pagination limit
+PASS: Maximum limit capped at 100
+PASS: Pagination offset
+PASS: Service filter
+PASS: Served-status filter
+PASS: Individual ticket endpoint
+PASS: Correct ticket returned
+PASS: Ticket serializer fields
+PASS: Personal requester details not exposed
+PASS: HTTP 404 returned
+PASS: Error response is JSON
+PASS: Consistent JSON error format
+PASS: HTTP 404 returned
+PASS: Error response is JSON
+PASS: Consistent JSON error format
+PASS: HTTP 405 returned
+PASS: Error response is JSON
+PASS: Consistent JSON error format
+PASS: HTTP 400 returned
+PASS: Error response is JSON
+PASS: Consistent JSON error format
+PASS: HTTP 400 returned
+PASS: Error response is JSON
+PASS: Consistent JSON error format
+PASS: HTTP 400 returned
+PASS: Error response is JSON
+PASS: Consistent JSON error format
+PASS: HTTP 500 returned
+PASS: Error response is JSON
+PASS: Consistent JSON error format
+PASS: HTML 404 preserved
+PASS: HTML 405 preserved
+PASS: Staff dashboard still works
+PASS: Reports page still works
+
+ALL PART 7 CHECKS PASSED

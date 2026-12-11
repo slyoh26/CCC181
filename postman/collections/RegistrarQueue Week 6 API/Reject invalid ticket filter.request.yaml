@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tickets?status=nope"
+method: GET
+queryParams:
+  status: nope
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 400', () => pm.response.to.have.status(400));
+      const b = pm.response.json();
+      pm.test('JSON error shape', () => {pm.expect(b.status).to.eql(400); pm.expect(b.title).to.be.a('string');});
+    language: text/javascript
+order: 20000

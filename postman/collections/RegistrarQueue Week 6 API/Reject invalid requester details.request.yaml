@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "",
+      "email": "bad",
+      "requester_type": "Unknown",
+      "service_id": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 422', () => pm.response.to.have.status(422));
+      const b = pm.response.json();
+      pm.test('JSON error shape', () => {pm.expect(b.status).to.eql(422); pm.expect(b.title).to.be.a('string');});
+      pm.test('Expected response values', () => {['name','email','requester_type','service_id'].forEach(k => pm.expect(b.errors).to.have.property(k));});
+    language: text/javascript
+order: 17000

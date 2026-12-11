@@ -6,12 +6,52 @@
 <h1 class="h3 mb-3">Staff dashboard</h1>
 <a class="btn btn-outline-primary mb-3" href="{{ url_for('services_list') }}">Manage document services</a>
 
-<form method="post" action="{{ url_for('call_next') }}" class="mb-3">
-  <input type="hidden" name="service_id" value="{{ selected or '' }}">
-  <button type="submit" class="btn btn-dark btn-lg w-100 py-3 fs-3">
-    Call next
-  </button>
-</form>
+
+{% if selected %}
+  <form method="post"
+        action="{{ url_for('call_next') }}"
+        class="mb-3">
+
+    <input type="hidden"
+           name="service_id"
+           value="{{ selected }}">
+
+    <button type="submit"
+            class="btn btn-dark btn-lg w-100 py-3 fs-3">
+      Call next
+    </button>
+  </form>
+{% else %}
+  <section class="mb-3">
+    <h2 class="h5">Call next by document</h2>
+
+    <div class="row g-2">
+      {% for s in services %}
+      <div class="col-12 col-md-4">
+        <form method="post"
+              action="{{ url_for('call_next') }}"
+              class="h-100">
+
+          <input type="hidden"
+                 name="service_id"
+                 value="{{ s.id }}">
+
+          <button type="submit"
+                  class="btn btn-dark w-100 h-100 py-3"
+                  {% if s.waiting_count == 0 %}disabled{% endif %}>
+            Call next — {{ s.name }}
+
+            <span class="d-block small">
+              {{ s.waiting_count }} waiting
+            </span>
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
 
 <form method="get" class="mb-3">
   <label for="filter" class="form-label">Document</label>
@@ -20,7 +60,7 @@
       <option value="">All documents</option>
       {% for s in services %}
         <option value="{{ s.id }}" {% if selected == s.id %}selected{% endif %}>
-          {{ s.name }} ({{ counts.get(s.id, 0) }} waiting)
+          {{ s.name }} ({{ s.waiting_count }} waiting)
         </option>
       {% endfor %}
     </select>
@@ -85,11 +125,11 @@
           </div>
         </td>
 
-        <td>{{ t.user.name }}</td>
+        <td>{{ t.person }}</td>
 
-        <td>{{ t.user.requester_type }}</td>
+        <td>{{ t.requester_type }}</td>
 
-        <td>{{ t.service.name }}</td>
+        <td>{{ t.service }}</td>
 
         <td>{{ t.created_at|local }}</td>
 
@@ -105,6 +145,12 @@
           <span class="badge text-bg-{{ 'success' if t.status == 'called' else 'warning' }}">
             {{ t.status|capitalize }}
           </span>
+
+          {% if t.waiting_long %}
+            <span class="badge text-bg-danger mt-1">
+            Waiting long
+            </span>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}

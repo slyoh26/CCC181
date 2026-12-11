@@ -1,0 +1,176 @@
+
+{% extends "base.html" %}
+{% block title %}Reports · RegistrarQueue{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Queue reports</h1>
+    <p class="text-body-secondary mb-0">
+      Monitor document demand, waiting times and ticket outcomes.
+      All dates use Philippine time.
+    </p>
+  </div>
+
+  <a class="btn btn-outline-primary"
+     href="{{ url_for('staff_dashboard') }}">
+    Back to staff dashboard
+  </a>
+</div>
+
+<!-- Report 1: Daily summary -->
+<section class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">Daily summary</h2>
+
+    {% if days %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle mb-0">
+          <caption>Seven most recent dates with recorded tickets.</caption>
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Joined</th>
+              <th scope="col">Served</th>
+              <th scope="col">No-show</th>
+              <th scope="col">Left</th>
+              <th scope="col">Served %</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for d in days %}
+            <tr>
+              <td>{{ d.day }}</td>
+              <td>{{ d.joined }}</td>
+              <td>{{ d.served }}</td>
+              <td>{{ d.no_show }}</td>
+              <td>{{ d.left_queue }}</td>
+              <td>{{ d.served_pct }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-light border mb-0">
+        No tickets have been recorded yet.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Report 2: Today's demand by document -->
+<section class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">Today's demand by document</h2>
+
+    {% if services %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle mb-0">
+          <caption>
+            Today's tickets and average time to call, including
+            documents with zero tickets.
+          </caption>
+
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Academic document</th>
+              <th scope="col">Tickets</th>
+              <th scope="col">Average wait</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for s in services %}
+            <tr>
+              <td>{{ s.name }}</td>
+              <td>{{ s.tickets }}</td>
+              <td>
+                {% if s.avg_wait is not none %}
+                  {{ (s.avg_wait.total_seconds() // 60)|int }} min
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if services|sum(attribute='tickets') == 0 %}
+        <p class="text-body-secondary mt-3 mb-0">
+          No tickets have been created today.
+        </p>
+      {% endif %}
+
+    {% else %}
+      <div class="alert alert-light border mb-0">
+        No academic document services are configured.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Report 3: Mrs. Reyes's custom report -->
+<section class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">
+      Daily outcomes by document and requester type
+    </h2>
+
+    <p class="text-body-secondary">
+      Compare document demand and ticket outcomes for
+      students and alumni.
+    </p>
+
+    {% if outcomes %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle mb-0">
+          <caption>
+            Tickets grouped by Manila join date, academic document
+            and requester type, using their current status.
+          </caption>
+
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Document</th>
+              <th scope="col">Requester type</th>
+              <th scope="col">Joined</th>
+              <th scope="col">Waiting</th>
+              <th scope="col">Called</th>
+              <th scope="col">Served</th>
+              <th scope="col">No-show</th>
+              <th scope="col">Left</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for r in outcomes %}
+            <tr>
+              <td>{{ r.day }}</td>
+              <td>{{ r.service }}</td>
+              <td>{{ r.requester_type }}</td>
+              <td>{{ r.joined }}</td>
+              <td>{{ r.waiting }}</td>
+              <td>{{ r.called }}</td>
+              <td>{{ r.served }}</td>
+              <td>{{ r.no_show }}</td>
+              <td>{{ r.left_queue }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-light border mb-0">
+        No requester outcomes are available yet.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

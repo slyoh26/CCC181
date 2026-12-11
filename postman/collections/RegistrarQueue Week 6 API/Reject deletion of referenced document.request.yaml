@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/services/{{service_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 409', () => pm.response.to.have.status(409));
+      const b = pm.response.json();
+      pm.test('JSON error shape', () => {pm.expect(b.status).to.eql(409); pm.expect(b.title).to.be.a('string');});
+    language: text/javascript
+order: 27000

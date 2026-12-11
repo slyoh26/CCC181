@@ -1,0 +1,8 @@
+$kind: collection
+description: Repeatable development API tests using fictional data.
+variables:
+  base_url: http://127.0.0.1:5000
+  run_id: ""
+  service_id: ""
+  management_id: ""
+  ticket_id: ""

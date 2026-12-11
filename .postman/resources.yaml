@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: f6320f6f-0497-435c-8f23-bc47bd968129
+
+cloudResources:
+  collections:
+    ../postman/collections/RegistrarQueue Week 6 API: 9ba2b2e2-9dcd-4b6d-bb20-cb986b795aca
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

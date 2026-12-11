@@ -59,6 +59,9 @@ db.init_app(app)
 
 migrate = Migrate(app, db)
 
+from api import api
+app.register_blueprint(api)
+
 PH_TIME = timezone(timedelta(hours=8))
 
 
